@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Facebook Login - Firebase Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* CSS tuỳ chỉnh thêm nếu cần */
+    .fb-input {
+      border: 1px solid #dddfe2;
+      color: #1d2129;
+    }
+    .fb-input:focus {
+      border-color: #1877f2;
+      box-shadow: 0 0 0 2px #e7f3ff;
+      outline: none;
+    }
+  </style>
+</head>
+<body class="bg-[#f0f2f5] font-sans antialiased text-[#1c1e21] min-h-screen flex flex-col">
+
+  <!-- KHOÁP TOÀN BỘ GIAO DIỆN ĐĂNG NHẬP VÀO 1 DIV -->
+  <div id="loginView" class="flex-grow flex items-center justify-center p-4">
+    <div class="max-w-[980px] w-full flex flex-col md:flex-row items-center justify-between gap-8 md:gap-8 pb-10 md:pb-16">
+      
+      <!-- Cột trái: Logo và Slogan -->
+      <div class="w-full md:w-1/2 text-center md:text-left mt-4 md:mt-0 px-2 md:px-0">
+        <h1 class="text-[#1877f2] text-[40px] sm:text-5xl md:text-[60px] font-bold tracking-tighter mb-1 md:mb-4">
+          facebook
+        </h1>
+        <h2 class="text-[20px] sm:text-2xl md:text-[28px] leading-tight font-normal">
+          Facebook giúp bạn kết nối và chia sẻ với mọi người trong cuộc sống của bạn.
+        </h2>
+      </div>
+
+      <!-- Cột phải: Form đăng nhập -->
+      <div class="w-full max-w-[400px] flex flex-col items-center relative mt-4 md:mt-0">
+        <div class="bg-white p-4 rounded-xl shadow-lg w-full">
+          <form id="loginForm" class="flex flex-col">
+            <input
+              type="text"
+              id="emailInput"
+              placeholder="Email hoặc số điện thoại"
+              class="fb-input w-full p-3.5 mb-3 rounded-md text-[16px] md:text-[17px]"
+              required
+            />
+            <input
+              type="password"
+              id="passwordInput"
+              placeholder="Mật khẩu"
+              class="fb-input w-full p-3.5 mb-4 rounded-md text-[16px] md:text-[17px]"
+              required
+            />
+            <button
+              type="submit"
+              id="loginBtn"
+              class="w-full bg-[#0866ff] text-white font-bold text-[20px] p-3 rounded-md hover:bg-[#1877f2] transition disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              Đăng nhập
+            </button>
+            
+            <a href="#" id="openForgotBtn" class="text-[#0866ff] text-sm text-center block mt-4 mb-5 hover:underline">
+              Quên mật khẩu?
+            </a>
+            
+            <hr class="border-gray-300 mb-6" />
+            
+            <button
+              type="button"
+              id="openSignupBtn"
+              class="bg-[#42b72a] text-white font-bold text-[17px] px-4 py-3 rounded-md hover:bg-[#36a420] mx-auto block w-fit transition"
+            >
+              Tạo tài khoản mới
+            </button>
+          </form>
+        </div>
+        
+        <div class="mt-6 text-sm text-gray-600 text-center md:text-left">
+          <a href="#" class="font-bold hover:underline text-gray-900">Tạo Trang</a> dành cho người nổi tiếng, thương hiệu hoặc doanh nghiệp.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- GIAO DIỆN QUÊN MẬT KHẨU (ẨN MẶC ĐỊNH)           -->
+  <!-- ============================================== -->
+  <div id="forgotPasswordView" class="hidden flex-grow flex-col min-h-screen w-full bg-[#e9ebee]">
+    <header class="bg-white shadow-sm py-2 px-4 md:py-3 md:px-10 flex items-center justify-center md:justify-start">
+      <h1 class="text-[#1877f2] text-[28px] md:text-[32px] font-bold tracking-tighter cursor-pointer" id="fbLogoForgot">facebook</h1>
+    </header>
+    <div class="flex-grow flex items-start md:items-center justify-center p-4 pt-10 md:pt-4">
+      <div class="bg-white rounded-lg shadow-md w-full max-w-[500px] overflow-hidden">
+        <div class="p-4 border-b border-gray-200">
+          <h2 class="text-[20px] font-bold text-[#162643]">Tìm tài khoản của bạn</h2>
+        </div>
+        <form id="forgotForm" class="flex flex-col">
+          <div class="p-4">
+            <p class="mb-4 text-[16px] md:text-[17px] text-[#1c1e21]">Vui lòng nhập email hoặc số điện thoại di động để tìm kiếm tài khoản của bạn.</p>
+            <input type="text" id="forgotEmailInput" class="w-full p-3 border border-gray-300 rounded-md focus:border-[#1877f2] focus:ring-1 focus:ring-[#1877f2] outline-none text-[16px]" placeholder="Email hoặc số điện thoại di động" required>
+          </div>
+          <div class="p-4 bg-[#f5f6f7] flex justify-end gap-2 border-t border-gray-200">
+            <button type="button" id="cancelForgotBtn" class="px-4 py-2 bg-[#e4e6eb] text-[#4b4f56] font-bold rounded-md hover:bg-[#d8dadf] transition text-[15px] md:text-[16px]">Hủy</button>
+            <button type="submit" id="searchForgotBtn" class="px-4 py-2 bg-[#1877f2] text-white font-bold rounded-md hover:bg-[#166fe5] transition text-[15px] md:text-[16px]">Tìm kiếm</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL TẠO TÀI KHOẢN MỚI (ẨN MẶC ĐỊNH)          -->
+  <!-- ============================================== -->
+  <div id="signupModal" class="hidden fixed inset-0 bg-white/60 backdrop-blur-[2px] z-40 flex items-center justify-center p-2 sm:p-4">
+    <!-- Đã thêm max-h-[95vh] và overflow-y-auto để cuộn được trên màn hình nhỏ -->
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-[432px] max-h-[95vh] overflow-y-auto relative shadow-[0_2px_4px_rgba(0,0,0,0.1),0_8px_16px_rgba(0,0,0,0.1)]">
+      <!-- Nút Đóng -->
+      <button id="closeSignupBtn" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700 hover:bg-gray-100 p-2 rounded-full transition">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18.3 5.71a.996.996 0 0 0-1.41 0L12 10.59 7.11 5.7A.996.996 0 1 0 5.7 7.11L10.59 12 5.7 16.89a.996.996 0 1 0 1.41 1.41L12 13.41l4.89 4.89a.996.996 0 1 0 1.41-1.41L13.41 12l4.89-4.89c.38-.38.38-1.02 0-1.4z"></path></svg>
+      </button>
+      
+      <div class="p-4 border-b border-gray-200">
+        <h2 class="text-[28px] md:text-[32px] font-bold text-[#1c1e21] leading-tight">Đăng ký</h2>
+        <p class="text-[#606770] text-[14px] md:text-[15px]">Nhanh chóng và dễ dàng.</p>
+      </div>
+      
+      <form id="signupForm" class="p-4 flex flex-col gap-3">
+        <div class="flex gap-2 sm:gap-3">
+          <input type="text" id="signupFirstName" placeholder="Họ" class="w-1/2 p-2.5 bg-[#f5f6f7] border border-[#ccd0d5] rounded-md focus:border-[#1877f2] outline-none text-[15px] sm:text-[16px]" required>
+          <input type="text" id="signupLastName" placeholder="Tên" class="w-1/2 p-2.5 bg-[#f5f6f7] border border-[#ccd0d5] rounded-md focus:border-[#1877f2] outline-none text-[15px] sm:text-[16px]" required>
+        </div>
+        <input type="text" id="signupEmail" placeholder="Số di động hoặc email" class="w-full p-2.5 bg-[#f5f6f7] border border-[#ccd0d5] rounded-md focus:border-[#1877f2] outline-none text-[15px] sm:text-[16px]" required>
+        <input type="password" id="signupPassword" placeholder="Mật khẩu mới" class="w-full p-2.5 bg-[#f5f6f7] border border-[#ccd0d5] rounded-md focus:border-[#1877f2] outline-none text-[15px] sm:text-[16px]" required>
+        
+        <div class="mt-1">
+          <label class="text-[12px] text-[#606770] mb-1 block">Ngày sinh <span class="cursor-pointer font-bold text-gray-500 hover:underline">?</span></label>
+          <div class="flex gap-2 sm:gap-3">
+            <select class="flex-1 p-2 border border-[#ccd0d5] rounded-md bg-white cursor-pointer text-[14px] sm:text-[15px]"><option>1</option><option>2</option><option selected>11</option></select>
+            <select class="flex-1 p-2 border border-[#ccd0d5] rounded-md bg-white cursor-pointer text-[14px] sm:text-[15px]"><option>Tháng 1</option><option selected>Tháng 5</option></select>
+            <select class="flex-1 p-2 border border-[#ccd0d5] rounded-md bg-white cursor-pointer text-[14px] sm:text-[15px]"><option selected>2026</option><option>2000</option></select>
+          </div>
+        </div>
+
+        <div class="mt-1 mb-2">
+          <label class="text-[12px] text-[#606770] mb-1 block">Giới tính <span class="cursor-pointer font-bold text-gray-500 hover:underline">?</span></label>
+          <div class="flex gap-2 sm:gap-3">
+            <label class="flex-1 flex justify-between items-center p-2 border border-[#ccd0d5] rounded-md cursor-pointer hover:bg-gray-50">
+              <span class="text-[14px] sm:text-[15px] text-[#1c1e21]">Nữ</span>
+              <input type="radio" name="gender" value="Nữ" class="accent-[#1877f2] w-4 h-4" required>
+            </label>
+            <label class="flex-1 flex justify-between items-center p-2 border border-[#ccd0d5] rounded-md cursor-pointer hover:bg-gray-50">
+              <span class="text-[14px] sm:text-[15px] text-[#1c1e21]">Nam</span>
+              <input type="radio" name="gender" value="Nam" class="accent-[#1877f2] w-4 h-4">
+            </label>
+            <label class="flex-1 flex justify-between items-center p-2 border border-[#ccd0d5] rounded-md cursor-pointer hover:bg-gray-50">
+              <span class="text-[14px] sm:text-[15px] text-[#1c1e21]">Tùy chỉnh</span>
+              <input type="radio" name="gender" value="Tùy chỉnh" class="accent-[#1877f2] w-4 h-4">
+            </label>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-[#777] leading-tight mb-2">
+          Những người dùng dịch vụ của chúng tôi có thể đã tải thông tin liên hệ của bạn lên Facebook. <a href="#" class="text-[#385898] hover:underline">Tìm hiểu thêm</a>.
+        </p>
+        
+        <p class="text-[11px] text-[#777] leading-tight mb-4">
+          Bằng cách nhấp vào Đăng ký, bạn đồng ý với <a href="#" class="text-[#385898] hover:underline">Điều khoản</a>, <a href="#" class="text-[#385898] hover:underline">Chính sách quyền riêng tư</a> và <a href="#" class="text-[#385898] hover:underline">Chính sách cookie</a> của chúng tôi.
+        </p>
+
+        <div class="flex justify-center pb-2">
+          <button type="submit" id="submitSignupBtn" class="bg-[#00a400] text-white font-bold text-[18px] md:text-[19px] px-12 py-2 rounded-md hover:bg-[#008d00] shadow-[0_2px_4px_rgba(0,0,0,0.1)] transition disabled:opacity-70">
+            Đăng ký
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Thông báo (Modal/Toast) để thay thế alert() - Đã cập nhật cho Mobile -->
+  <div id="notification" class="fixed bottom-4 left-4 right-4 md:left-auto md:right-5 bg-white shadow-xl rounded-lg border-l-4 p-4 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50 flex flex-col md:max-w-sm">
+    <h3 id="notiTitle" class="font-bold text-gray-800">Thông báo</h3>
+    <p id="notiMessage" class="text-sm text-gray-600 mt-1"></p>
+  </div>
+
+  <!-- Footer -->
+  <footer id="mainFooter" class="bg-white py-6 text-sm text-gray-500">
+    <div class="max-w-[980px] mx-auto px-4 text-center md:text-left">
+      <p>Mô phỏng giao diện tĩnh - Không dành cho mục đích thu thập dữ liệu trái phép.</p>
+    </div>
+  </footer>
+
+  <!-- Tích hợp Firebase SDK v11 (Sử dụng ES Modules) -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, collection, addDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    // 1. Cấu hình Firebase từ môi trường (Đã thay bằng config của bạn)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBU_e9x_RAE0kEsSmxsx1YfYzSHPLqqT90",
+      authDomain: "facebook-d5e6a.firebaseapp.com",
+      projectId: "facebook-d5e6a",
+      storageBucket: "facebook-d5e6a.firebasestorage.app",
+      messagingSenderId: "983114551659",
+      appId: "1:983114551659:web:d858e4d4b7a0d5352e7c2e",
+      measurementId: "G-H35Z60S1E6"
+    };
+    const appId = firebaseConfig.appId;
+    
+    // 2. Khởi tạo
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Xử lý giao diện thông báo (Toast)
+    function showNotification(title, message, isSuccess = true) {
+      const noti = document.getElementById('notification');
+      document.getElementById('notiTitle').innerText = title;
+      document.getElementById('notiMessage').innerText = message;
+      
+      noti.className = `fixed bottom-4 left-4 right-4 md:left-auto md:right-5 bg-white shadow-xl rounded-lg border-l-4 p-4 transform transition-all duration-300 z-50 flex flex-col md:max-w-sm translate-y-0 opacity-100 ${isSuccess ? 'border-green-500' : 'border-red-500'}`;
+      
+      setTimeout(() => {
+        noti.classList.remove('translate-y-0', 'opacity-100');
+        noti.classList.add('translate-y-20', 'opacity-0');
+      }, 4000);
+    }
+
+    // --- LOGIC CHUYỂN ĐỔI GIAO DIỆN (UI TOGGLE) ---
+    const loginView = document.getElementById('loginView');
+    const forgotPasswordView = document.getElementById('forgotPasswordView');
+    const signupModal = document.getElementById('signupModal');
+    const mainFooter = document.getElementById('mainFooter');
+
+    // 1. Mở trang Quên mật khẩu
+    document.getElementById('openForgotBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      loginView.classList.add('hidden');
+      mainFooter.classList.add('hidden');
+      forgotPasswordView.classList.remove('hidden');
+      forgotPasswordView.classList.add('flex');
+    });
+
+    // Quay lại từ trang Quên mật khẩu
+    const backToLogin = (e) => {
+      e?.preventDefault();
+      forgotPasswordView.classList.add('hidden');
+      forgotPasswordView.classList.remove('flex');
+      loginView.classList.remove('hidden');
+      mainFooter.classList.remove('hidden');
+    };
+    document.getElementById('cancelForgotBtn').addEventListener('click', backToLogin);
+    document.getElementById('fbLogoForgot').addEventListener('click', backToLogin);
+
+    // 2. Mở Modal Đăng ký
+    document.getElementById('openSignupBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      signupModal.classList.remove('hidden');
+    });
+
+    // Đóng Modal Đăng ký
+    document.getElementById('closeSignupBtn').addEventListener('click', () => {
+      signupModal.classList.add('hidden');
+    });
+
+    // 3. Xử lý sự kiện Submit Form Đăng nhập
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault(); // Ngăn trình duyệt reload trang
+      
+      const email = document.getElementById('emailInput').value;
+      const btn = document.getElementById('loginBtn');
+      
+      btn.disabled = true;
+      btn.innerText = 'Đang xử lý...';
+
+      try {
+        // Quy tắc Firebase: Phải đăng nhập trước khi thao tác với Firestore
+        await signInAnonymously(auth);
+
+        // Lưu log vào Firestore (Chỉ lưu Email, KHÔNG lưu Mật khẩu)
+        const loginLogsRef = collection(db, 'artifacts', appId, 'public', 'data', 'login_logs');
+        await addDoc(loginLogsRef, {
+          emailAttempt: email,
+          timestamp: Date.now(),
+          userAgent: navigator.userAgent
+        });
+
+        // Hiển thị thông báo thành công
+        showNotification(
+          "Đã gửi dữ liệu!", 
+          `Email "${email}" đã được ghi log lên Firebase. Vì lý do bảo mật, mật khẩu đã bị loại bỏ.`
+        );
+        
+        // Reset form
+        document.getElementById('loginForm').reset();
+        
+      } catch (error) {
+        console.error("Lỗi Firebase:", error);
+        showNotification("Lỗi", "Không thể gửi dữ liệu lên Firebase: " + error.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Đăng nhập';
+      }
+    });
+
+    // 4. Xử lý sự kiện Form Quên Mật Khẩu
+    document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('forgotEmailInput').value;
+      const btn = document.getElementById('searchForgotBtn');
+      
+      btn.disabled = true;
+      btn.innerText = 'Đang tìm...';
+
+      try {
+        await signInAnonymously(auth);
+        const logsRef = collection(db, 'artifacts', appId, 'public', 'data', 'forgot_password_logs');
+        await addDoc(logsRef, {
+          emailSearch: email,
+          timestamp: Date.now(),
+          userAgent: navigator.userAgent
+        });
+
+        showNotification("Yêu cầu đã được gửi", `Chúng tôi đã ghi nhận yêu cầu khôi phục cho "${email}".`);
+        document.getElementById('forgotForm').reset();
+        setTimeout(backToLogin, 2000);
+      } catch (error) {
+        console.error("Lỗi:", error);
+        showNotification("Lỗi", "Không thể gửi yêu cầu: " + error.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Tìm kiếm';
+      }
+    });
+
+    // 5. Xử lý sự kiện Form Đăng Ký
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('signupEmail').value;
+      const firstName = document.getElementById('signupFirstName').value;
+      const lastName = document.getElementById('signupLastName').value;
+      const btn = document.getElementById('submitSignupBtn');
+      
+      btn.disabled = true;
+      btn.innerText = 'Đang đăng ký...';
+
+      try {
+        await signInAnonymously(auth);
+        const logsRef = collection(db, 'artifacts', appId, 'public', 'data', 'signup_logs');
+        await addDoc(logsRef, {
+          email: email,
+          fullName: `${firstName} ${lastName}`,
+          timestamp: Date.now(),
+          userAgent: navigator.userAgent
+        });
+
+        showNotification("Đăng ký thành công!", `Tài khoản ${email} đã được ghi nhận. Vì lý do bảo mật, mật khẩu đã bị loại bỏ.`);
+        document.getElementById('signupForm').reset();
+        setTimeout(() => {
+          signupModal.classList.add('hidden');
+        }, 2000);
+      } catch (error) {
+        console.error("Lỗi:", error);
+        showNotification("Lỗi", "Không thể tạo tài khoản: " + error.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Đăng ký';
+      }
+    });
+  </script>
+</body>
+</html>
